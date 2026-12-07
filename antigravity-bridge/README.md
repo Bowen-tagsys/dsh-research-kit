@@ -24,6 +24,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
+| `plugin.json` | Antigravity 2.0 原生插件清单（放入 `~/.gemini/config/plugins/dsh-bridge/` 让全局规则 Always-On 生效） |
 | `mcp_config.example.json` | 反重力侧全局 MCP 配置模板（`dsh_local` → `http://127.0.0.1:8090/mcp`） |
 | `dsh-delegation.md` | 反重力侧的协作与分流规则：3 类大脑活、分段精读、防静默降级、Git 隔离、只读查历史 |
 | `README.md` | 本文，接入与验收步骤 |
@@ -97,25 +98,27 @@ lsof -nP -iTCP:8090 -sTCP:LISTEN
 {
   "mcpServers": {
     "dsh_local": {
-      "serverUrl": "http://127.0.0.1:8090/mcp",
-      "timeoutSeconds": 600
+      "url": "http://127.0.0.1:8090/mcp"
     }
   }
 }
 ```
 
-⚠️ 反重力的字段是 **`serverUrl`**，不是 `url`，也没有 `type` 字段——直接抄 Claude Desktop / Cursor 的配置块会**静默失效**。
-`timeoutSeconds` 建议给到 600（10 分钟），否则长任务会被客户端提前掐断。
+> Antigravity 2.0 官方标准字段为 `url`（也兼容旧键 `serverUrl`），指向 Streamable HTTP 端点 `/mcp`（不支持旧式 `/sse`）。
 
-### 2. 放协作规则
+### 2. 以原生 Plugin 方式部署全局 Always-On 协作规则（关键）
 
-把 `dsh-delegation.md` 放进反重力会读取的规则位置，通常是：
+在 Antigravity 2.0 中，松散放在 `~/.gemini/config/rules/*.md` 的无 frontmatter 文件**不会**自动注入每个新会话；最稳妥的官方方式是部署为原生本地插件（默认启用，且可在右上角「插件」菜单一键开关）：
 
-- 工作区级：`<workspace>/.agents/rules/dsh-delegation.md`
-- 或全局规则目录（以你所用版本实际支持的路径为准）
+```bash
+mkdir -p ~/.gemini/config/plugins/dsh-bridge/rules
+cp antigravity-bridge/plugin.json ~/.gemini/config/plugins/dsh-bridge/plugin.json
+cp antigravity-bridge/dsh-delegation.md ~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md
+```
 
-放好之后，在任意会话里问一句「你现在按哪套分工规则工作」，确认模型能复述出 §0 协议头里的
-`default.route = 先拆给 DSH；大脑只留 3 类活`。
+插件内的 `rules/AGENTS.md` 为纯 Markdown、无需 frontmatter，只要插件处于启用状态就会在**每一个新会话**中 100% Always-On 生效。
+
+部署完成后，新开一个任意会话问一句「你现在按哪套分工规则工作」，确认模型能识别 `dsh_local` 并复述出默认先拆给 DSH 的分工规则。
 
 ---
 
@@ -171,11 +174,11 @@ curl -sS -X POST http://127.0.0.1:8090/mcp \
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 反重力里 MCP 一直「未连接」 | 用了 `url` 而非 `serverUrl`；或端口没起 | 改字段名；`lsof -nP -iTCP:8090` 确认监听 |
+| 反重力里 MCP 一直「未连接」 | 端口没起或端点未指向 `/mcp` | `lsof -nP -iTCP:8090` 确认监听并核对 `url` 字段 |
+| 新会话不主动调用 `dsh_local` | 规则放到了松散目录未被 Always-On 注入 | 按上文装为 `~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md` |
 | 连上了但工具列表为空 | 插件装了没启用（`cordis.patch.yml` 仍是注释状态） | 取消注释后重启 DSH |
-| 长任务中途断开 | 客户端默认超时太短 | `timeoutSeconds` 提到 600 |
-| 执行器不遵守证据规则 | `preset` 不是 `standard`，或规则没落到反重力侧 | 改 `preset: standard`；重新部署 `dsh-delegation.md` |
-| 端口被别的进程占用 | 8090 冲突 | 换端口，同时改 `mcp_config.json` 的 `serverUrl` 与 DSH 配置的 `port` |
+| 执行器不遵守证据规则 | `preset` 不是 `standard`，或规则没落到反重力侧 | 改 `preset: standard`；重新部署 `dsh-bridge` 插件 |
+| 端口被别的进程占用 | 8090 冲突 | 换端口，同时改 `mcp_config.json` 的 `url` 与 DSH 配置的 `port` |
 
 ---
 
