@@ -1,0 +1,196 @@
+# DeepSeek Harness Desktop 配置模板（脱敏示例）
+# 使用方式：按需合并到 ~/.dsh/profiles/desktop/cordis.patch.yml
+# 注意：preset-standard 块请运行 ~/.dsh/scripts/persona.sh build 自动生成，勿手写。
+
+- id: ui-chat
+  name: '@deepseek-ai/dsh-client-ui-chat'
+  config:
+    transcriptView: verbose
+    collapseTiming: next-input
+    performanceUsage: detailed
+
+- id: ui-theme
+  name: '@deepseek-ai/dsh-client-ui-theme'
+  config:
+    preference: light
+    fontSize: 22
+    codeFontSize: 16
+    terminalFontSize: 20
+
+# ⚠️ 默认不要启用下面这段 web 配置。
+# 原因：DSH 0.2.x 由 `dsh-free-search` 自动接管搜索（provider: auto + 多引擎回退）；
+# 若这里显式设 `searchProvider: deepseek-search-api`，会让免费多引擎搜索主动让路，
+# 只剩官方单引擎，`multi_search` / `research` 的跨引擎交叉能力会退化。
+# 仅在明确只想用官方搜索 API 时才取消注释，并自行承担相应额度消耗。
+#
+# - id: web
+#   name: '@deepseek-ai/dsh-web'
+#   config:
+#     searchProvider: deepseek-search-api
+#     fetchProvider: fs-quality-fetch
+
+- id: plugin-market
+  name: '@deepseek-ai/dsh-plugin-market'
+  config:
+    indexes:
+      - https://dshopen.org/index.json
+
+- id: system-prompt
+  name: '@deepseek-ai/dsh-system-prompt'
+  config:
+    includeHarnessIdentity: true
+    includeRuntimeContext: true
+    personaPrefix: You are a coding agent powered by the {{model}} model.
+
+- id: session-log-deepseek
+  name: '@deepseek-ai/dsh-session-log-deepseek'
+  config:
+    enabled: false
+
+- id: permission
+  name: '@deepseek-ai/dsh-permission-presets'
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+    # 开源默认使用 workspace-write（需要确认）；请勿默认设为 danger-full-access
+    defaultPreset: workspace-write
+
+- id: dsh-fonttune
+  name: dsh-fonttune
+  config:
+    sans: Songti SC, 宋体-简, serif
+    stackDialog: Songti SC, 宋体-简, serif
+    stackUser: Songti SC, 宋体-简, serif
+    sizeOffsetDialog: 6
+    weight: 200
+    weightDialog: 200
+    weightUser: 200
+    weightOffsets: true
+    lineHeightDialog: 145
+    letterSpacingDialog: 0
+    wordSpacingDialog: 0
+    paragraphSpacingDialog: -1
+    indentDialog: 1
+    panelCorner: br
+
+- id: ui-skin-claude-style
+  name: dsh-claude-style
+  config:
+    brandName: My Agent
+    paletteColors: parchment
+    username: User
+    interfaceFontSize: "160"
+    sodium: on
+    banLocale: zh
+    homeRipple: true
+    typeface: host
+    mascot: crab
+    billingCurrency: USD
+    ongoingIndicator: ring
+    sessionPanel: true
+    soundCues: soft
+
+- id: web-search-free
+  name: dsh-free-search
+  config:
+    provider: auto
+    sidebarEntry: true
+    slashCommands: true
+    keylessFirst: false
+    fallbackOrder:
+      - zhihu_site
+      - zhihu_global
+      - tavily
+      - exa
+      - firecrawl
+      - bing
+      - anysearch
+      - keenable
+      - you
+      - deepseek-official
+      - ddg
+      - ddg-lite
+    fallbackOn:
+      - quota
+      - auth
+      - bot-wall
+      - transient
+      - invalid-response
+      - unknown
+    cacheTtl: 5
+    multiMaxEngines: 3
+    multiMinSources: 2
+    multiMaxResults: 20
+    keyStorage: credentials
+    region: cn-zh
+    bingMarket: zh-CN
+    fetchProviderTakeover: true
+    browserFetch: true
+    fetchPrefer: exa
+    safeSearch: off
+    snippetMaxChars: 600
+    zhPool:
+      - bing
+      - baidu
+      - aliyun
+      - anysearch
+    enPool:
+      - bing
+      - exa
+      - tavily
+
+- id: compaction-basic
+  name: '@deepseek-ai/dsh-compaction-basic'
+  config:
+    retainRatio: 0.25
+
+- id: visual-reply
+  name: dsh-visual-reply
+  config:
+    enabled: true
+    injectPrompt: false
+
+# 如需会话检索 SQLite 索引，请取消注释并将 <YOUR_USER> 替换为本机用户名
+# - id: session-query-sqlite
+#   name: '@deepseek-ai/dsh-session-query-sqlite'
+#   config:
+#     path: /Users/<YOUR_USER>/.dsh/session-index.db
+#     openAt: startup
+#     journalMode: wal
+# - insert:
+#     - id: tool-session-query
+#       name: '@deepseek-ai/dsh-tool-session-query'
+#       config:
+#         maxSearchResults: 100
+#         searchTimeoutMs: 30000
+
+# ---------------------------------------------------------------------------
+# 可选：本机 MCP 服务端（harness-mcp-server，默认关闭）
+#
+# 作用：把 DSH 的 agent / 工具能力以 MCP 协议暴露给外部客户端（例如反重力
+#       Antigravity 这类强模型 IDE），形成「强模型大脑 + 本机廉价 1M 上下文
+#       多 Agent 执行器」的分工：大脑只做拆解与裁决，重活交给本机 DSH 落地。
+#
+# 前提：已安装 @ipumpkin/dsh-mcp-server 与 opencode-go 提供方；接入步骤见
+#       antigravity-bridge/README.md。
+# 安全：只绑定 127.0.0.1，不暴露到公网（与「本地服务只绑定回环地址」规则一致）。
+#
+# 这段是可选项，不装、不启用都不影响任何现有功能；需要时取消下面整段注释。
+#
+# - id: harness-mcp-server
+#   name: '@ipumpkin/dsh-mcp-server'
+#   config:
+#     host: 127.0.0.1
+#     port: 8090
+#     provider: opencode-go
+#     model: deepseek-v4.1-flash
+#     preset: standard
+#     maxAgents: 6

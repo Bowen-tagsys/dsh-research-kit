@@ -1,0 +1,1 @@
+{ "meta": { "title": "对话一键导出", "description": "把当前会话（正文 + 已渲染的卡片）导出成一个自包含 HTML 文件，卡片与图表在离线环境下也能显示。副作用：启用本插件会通过 profile patch 关闭 ui-message-feedback，消息动作条上的 👍/👎 反馈按钮会一并消失。", "detail": "docs/DETAIL.md" } }

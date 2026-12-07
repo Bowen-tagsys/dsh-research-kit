@@ -1,0 +1,42 @@
+# OS & Editor
+.DS_Store
+*.swp
+*.swo
+
+# Local secrets & credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.credentials.yaml
+.credentials.yaml.*
+*.key
+*.pem
+.anonymous-user-id
+
+# 真实 DSH profile 配置（可能含个人路径/密钥），脱敏模板见 templates/cordis.patch.example.yml
+cordis.patch.yml
+
+# Local private rule overrides (never commit personal server/private-folder rules)
+*.local.md
+rules.local.md
+AGENTS.local.md
+
+# DSH runtime data, logs, caches & backups
+sessions/
+attachments/
+backups/
+cache/
+tmp-compaction/
+*.db
+*.db-shm
+*.db-wal
+*.zstd
+*.bak-*
+
+# Node & Python artifacts
+node_modules/
+pnpm-lock.yaml
+__pycache__/
+*.pyc
+.venv/

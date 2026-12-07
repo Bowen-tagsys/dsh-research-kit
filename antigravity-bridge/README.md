@@ -1,0 +1,187 @@
+# Antigravity × 本机 DSH 桥接
+
+把**强模型 IDE（反重力 / Antigravity）当大脑**，把**本机 DeepSeek Harness 当手脚**：
+大脑只做拆解、裁决与终审，重活（读长文、跑测试、批量改代码、搜集证据）交给本机便宜的 1M 上下文多 Agent 执行器落地。
+
+两端通过 MCP（Model Context Protocol）对接，全部流量只走回环地址 `127.0.0.1`，不出网。
+
+```text
+┌─────────────────────────┐        MCP over HTTP         ┌──────────────────────────┐
+│ 反重力（强模型 / 贵 / 短上下文）│ ───────────────────────────▶ │ 本机 DSH（廉价 / 1M 上下文）  │
+│  B1 拆解裁决                │   http://127.0.0.1:8090/mcp  │  ├─ agent 编排（≤6）        │
+│  B2 不可逆签字              │ ◀─────────────────────────── │  ├─ 分段精读 / 检索          │
+│  B3 终审与对外表达          │      证据卡 + 真实 Verifier 输出 │  ├─ 代码修改 / 跑测试        │
+└─────────────────────────┘                              │  └─ 零 token 查历史会话索引   │
+                                                          └──────────────────────────┘
+```
+
+为什么要这样拆：大脑的 token 最贵、上下文最短，让它去读 3000 行仓库或 80 页 PDF 是纯浪费；
+而「读得多、跑得多、改得多」恰好是本机廉价大上下文多 Agent 的强项。分工后，同一预算能做完的活量级不同。
+
+---
+
+## 目录内容
+
+| 文件 | 作用 |
+| --- | --- |
+| `mcp_config.example.json` | 反重力侧全局 MCP 配置模板（`dsh_local` → `http://127.0.0.1:8090/mcp`） |
+| `dsh-delegation.md` | 反重力侧的协作与分流规则：3 类大脑活、分段精读、防静默降级、Git 隔离、只读查历史 |
+| `README.md` | 本文，接入与验收步骤 |
+
+---
+
+## 一、DSH 侧：安装并启用 `@ipumpkin/dsh-mcp-server`
+
+### 1. 安装
+
+```bash
+# 在 DSH 的 profile 目录里安装（路径以实际 profile 为准）
+cd ~/.dsh/profiles/desktop
+pnpm add github:ipumpkin/dsh-mcp-server
+# 若已在 npm 发布，也可用：pnpm add @ipumpkin/dsh-mcp-server
+```
+
+非 desktop profile 也可以用 DSH CLI：
+
+```bash
+dsh plugin add @ipumpkin/dsh-mcp-server
+```
+
+> desktop profile 建议在 DSH Desktop 应用内插件市场安装，或用上面内置的 pnpm 方式，避免命令行与应用内清单不同步。
+
+### 2. 启用（可选能力，默认关闭）
+
+参考 [`templates/cordis.patch.example.yml`](../templates/cordis.patch.example.yml) 末尾的 `harness-mcp-server` 段，把注释取消后合并进
+`~/.dsh/profiles/desktop/cordis.patch.yml`：
+
+```yaml
+- id: harness-mcp-server
+  name: '@ipumpkin/dsh-mcp-server'
+  config:
+    host: 127.0.0.1
+    port: 8090
+    provider: opencode-go
+    model: deepseek-v4.1-flash
+    preset: standard
+    maxAgents: 6
+```
+
+要点：
+
+- `host` **必须**是 `127.0.0.1`，不要写 `0.0.0.0`——否则 MCP 端口会暴露到局域网。
+- `preset: standard` 让执行器继承本仓库的规则内核（证据优先 / 失败即停 / 门禁），不要换成裸预设。
+- `maxAgents: 6` 是并发上限；调高前先确认机器内存与 API 配额。
+
+### 3. 重启并确认端口
+
+重启 DSH Desktop 后：
+
+```bash
+lsof -nP -iTCP:8090 -sTCP:LISTEN
+```
+
+期望看到 `LISTEN` 且地址为 `127.0.0.1:8090`（出现 `*:8090` 说明绑错了，回去改 `host`）。
+
+---
+
+## 二、反重力侧：部署 MCP 配置与规则
+
+### 1. 放 MCP 配置
+
+把 `mcp_config.example.json` 的内容合并进反重力的全局配置文件：
+
+- 全局：`~/.gemini/config/mcp_config.json`（对所有项目生效，**推荐**）
+- 工作区：`<workspace>/.agents/mcp_config.json`（只对该工作区生效）
+
+```json
+{
+  "mcpServers": {
+    "dsh_local": {
+      "serverUrl": "http://127.0.0.1:8090/mcp",
+      "timeoutSeconds": 600
+    }
+  }
+}
+```
+
+⚠️ 反重力的字段是 **`serverUrl`**，不是 `url`，也没有 `type` 字段——直接抄 Claude Desktop / Cursor 的配置块会**静默失效**。
+`timeoutSeconds` 建议给到 600（10 分钟），否则长任务会被客户端提前掐断。
+
+### 2. 放协作规则
+
+把 `dsh-delegation.md` 放进反重力会读取的规则位置，通常是：
+
+- 工作区级：`<workspace>/.agents/rules/dsh-delegation.md`
+- 或全局规则目录（以你所用版本实际支持的路径为准）
+
+放好之后，在任意会话里问一句「你现在按哪套分工规则工作」，确认模型能复述出 §0 协议头里的
+`default.route = 先拆给 DSH；大脑只留 3 类活`。
+
+---
+
+## 三、端到端验收（四步，全部可复现）
+
+### 步骤 1：MCP 端点存活
+
+```bash
+curl -sS -X POST http://127.0.0.1:8090/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0.0.1"}}}'
+```
+
+期望：返回 JSON-RPC 结果，含 `serverInfo` 与 `capabilities`。若连不上 → 回步骤一查端口与 `host`。
+
+### 步骤 2：工具清单可见
+
+```bash
+curl -sS -X POST http://127.0.0.1:8090/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+```
+
+期望：`tools` 数组里有 DSH 暴露的委派/执行类工具。
+
+### 步骤 3：反重力侧已连上
+
+在反重力里执行 `/mcp`（或打开 MCP 管理面板），确认 `dsh_local` 状态为已连接、工具数量与步骤 2 一致。
+
+### 步骤 4：跑一个最小真实委派
+
+给反重力的指令（复制即用）：
+
+```text
+按 dsh-delegation.md 执行：
+1) 先写 3–6 行分工表（大脑做什么 / DSH 做什么 / 交付物 / 验收方式）；
+2) 派 DSH 统计本仓库有多少个 Markdown 文件、各自行数最多的前 3 个，要求每条结论带 文件:行号；
+3) 你只读返回的证据卡做汇总，结论单独成段并标注「可推翻」。
+```
+
+通过标准（缺一不算通过）：
+
+- 出现了分工表，且实际调用与表一致；
+- 事实结论带 `文件:行号`，可用 `wc -l` 独立复核；
+- 结论与证据分区，没有先下结论后补证据；
+- 全程没有把整篇文件塞进大脑上下文（看工具调用次数与内容规模即可判断）。
+
+---
+
+## 四、常见问题
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 反重力里 MCP 一直「未连接」 | 用了 `url` 而非 `serverUrl`；或端口没起 | 改字段名；`lsof -nP -iTCP:8090` 确认监听 |
+| 连上了但工具列表为空 | 插件装了没启用（`cordis.patch.yml` 仍是注释状态） | 取消注释后重启 DSH |
+| 长任务中途断开 | 客户端默认超时太短 | `timeoutSeconds` 提到 600 |
+| 执行器不遵守证据规则 | `preset` 不是 `standard`，或规则没落到反重力侧 | 改 `preset: standard`；重新部署 `dsh-delegation.md` |
+| 端口被别的进程占用 | 8090 冲突 | 换端口，同时改 `mcp_config.json` 的 `serverUrl` 与 DSH 配置的 `port` |
+
+---
+
+## 安全边界
+
+- MCP 服务**只绑 `127.0.0.1`**，不暴露公网，不做端口转发。
+- 反重力侧只持有回环地址，不下载、不写入任何凭据到本配置模板。
+- `dsh-delegation.md` 已 100% 脱敏：不含个人路径、机构、服务器与账号信息，可直接进公开仓库。
+- 执行器的删除/覆盖/迁移等不可逆动作，仍按规则内核「先说明影响范围并等确认」执行。

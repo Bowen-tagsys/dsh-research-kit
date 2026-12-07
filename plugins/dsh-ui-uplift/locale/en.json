@@ -1,0 +1,1 @@
+{ "meta": { "title": "Interface font uplift", "description": "Scales sidebar, tool card, button and settings text up by a fixed ratio without touching conversation text or page zoom.", "detail": "docs/DETAIL.md" } }

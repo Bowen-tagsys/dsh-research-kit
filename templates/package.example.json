@@ -1,0 +1,51 @@
+{
+  "name": "dsh-profile-desktop-example",
+  "private": true,
+  "dependencies": {
+    "@ipumpkin/dsh-mcp-server": "github:ipumpkin/dsh-mcp-server",
+    "@jt-wang/dsh-anywhere": "0.8.16",
+    "@michengai/dsh-archive-manager": "1.5.4",
+    "@nagi-ovo/dsh-visualize": "0.1.10",
+    "@tt-a1i/archify-dsh": "1.2.0",
+    "@wxg-prc-cpg/browser-skill-dsh-plugin": "0.6.0",
+    "dsh-better-sidebar": "0.33.0",
+    "dsh-claude-style": "0.22.8",
+    "dsh-export-page": "link:<YOUR_LOCAL_PLUGINS_DIR>/dsh-export-page",
+    "dsh-fonttune": "0.7.14",
+    "dsh-free-search": "0.9.100",
+    "dsh-guizang-design": "^0.1.4",
+    "dsh-ppt-master-wrapper": "6.10.1-r2",
+    "dsh-quorfloat": "0.2.0",
+    "dsh-ui-uplift": "link:<YOUR_LOCAL_PLUGINS_DIR>/dsh-ui-uplift",
+    "dsh-visual-reply": "0.2.4",
+    "dshmarket": "1.86.1"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-experimental-voice-input-bundle",
+        "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+        "dshmarket",
+        "@nagi-ovo/dsh-visualize",
+        "@tt-a1i/archify-dsh",
+        "@deepseek-ai/dsh-cua-bundle",
+        "dsh-visual-reply",
+        "dsh-guizang-design",
+        "dsh-ppt-master-wrapper",
+        "dsh-export-page",
+        "dsh-better-sidebar",
+        "dsh-fonttune",
+        "dsh-quorfloat",
+        "dsh-ui-uplift",
+        "@michengai/dsh-archive-manager",
+        "@wxg-prc-cpg/browser-skill-dsh-plugin",
+        "dsh-claude-style",
+        "dsh-free-search",
+        "@jt-wang/dsh-anywhere",
+        "@ipumpkin/dsh-mcp-server"
+      ]
+    }
+  }
+}

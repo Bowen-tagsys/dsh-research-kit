@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#3a2e1e" flood-opacity="0.12"/>
+    </filter>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#3a2e1e" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Canvas Background -->
+  <rect width="1200" height="760" rx="16" fill="#efe6d5"/>
+
+  <!-- macOS App Window -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="20" width="1152" height="720" rx="14" fill="#fbf6eb" stroke="#dfd2ba" stroke-width="1.5"/>
+  </g>
+
+  <!-- Window Titlebar -->
+  <path d="M24 34 C24 26.27 30.27 20 38 20 L1162 20 C1169.73 20 1176 26.27 1176 34 L1176 62 L24 62 Z" fill="#f3ead8"/>
+  <line x1="24" y1="62" x2="1176" y2="62" stroke="#e4d7be" stroke-width="1"/>
+  <!-- Traffic lights -->
+  <circle cx="48" cy="41" r="6" fill="#e56b60"/>
+  <circle cx="68" cy="41" r="6" fill="#ebb94e"/>
+  <circle cx="88" cy="41" r="6" fill="#63be58"/>
+  <!-- Title -->
+  <text x="118" y="46" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#4f4334">DeepSeek Harness Desktop · DSH Research Kit</text>
+  <!-- Top right Export Button (dsh-export-page) -->
+  <rect x="984" y="28" width="174" height="27" rx="7" fill="#fcf7ec" stroke="#c89060" stroke-width="1.2"/>
+  <text x="1071" y="46" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#a2552b">⤓ 导出单文件 HTML</text>
+
+  <!-- Left Sidebar (dsh-ui-uplift 1.35× scaled tokens) -->
+  <path d="M24 62 L254 62 L254 740 L38 740 C30.27 740 24 733.73 24 726 Z" fill="#f6efe0"/>
+  <line x1="254" y1="62" x2="254" y2="740" stroke="#e5d8c0" stroke-width="1"/>
+
+  <text x="44" y="92" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#8b7962" letter-spacing="0.8">WORKSPACE</text>
+  <rect x="38" y="104" width="202" height="36" rx="8" fill="#ebd9be"/>
+  <text x="52" y="127" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#2c2115">异步并发方案对比与基准</text>
+
+  <text x="52" y="164" font-family="'PingFang SC', sans-serif" font-size="13.5" fill="#5d4f3d">论文复现 SPEC 拆解</text>
+  <text x="52" y="196" font-family="'PingFang SC', sans-serif" font-size="13.5" fill="#5d4f3d">多引擎技术选型调研 (S2)</text>
+  <text x="52" y="228" font-family="'PingFang SC', sans-serif" font-size="13.5" fill="#5d4f3d">Word 原生公式增量排版</text>
+
+  <line x1="40" y1="258" x2="238" y2="258" stroke="#e5d8c0" stroke-width="1"/>
+  <text x="44" y="284" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#8b7962" letter-spacing="0.8">ACTIVE PLUGINS &amp; RULES</text>
+
+  <!-- Plugin Pills in Sidebar -->
+  <g font-family="'SF Mono', Menlo, monospace" font-size="11.5">
+    <rect x="40" y="298" width="196" height="26" rx="6" fill="#fcf7ec" stroke="#e3d5bc"/>
+    <circle cx="54" cy="311" r="4" fill="#4f9d69"/>
+    <text x="66" y="315" fill="#3a2f22">dsh-visualize (证据卡)</text>
+
+    <rect x="40" y="332" width="196" height="26" rx="6" fill="#fcf7ec" stroke="#e3d5bc"/>
+    <circle cx="54" cy="345" r="4" fill="#4f9d69"/>
+    <text x="66" y="349" fill="#3a2f22">dsh-free-search (多源)</text>
+
+    <rect x="40" y="366" width="196" height="26" rx="6" fill="#fcf7ec" stroke="#e3d5bc"/>
+    <circle cx="54" cy="379" r="4" fill="#b5673a"/>
+    <text x="66" y="383" fill="#3a2f22">dsh-ui-uplift (1.35× 字号)</text>
+
+    <rect x="40" y="400" width="196" height="26" rx="6" fill="#fcf7ec" stroke="#e3d5bc"/>
+    <circle cx="54" cy="413" r="4" fill="#b5673a"/>
+    <text x="66" y="417" fill="#3a2f22">dsh-export-page (HTML)</text>
+
+    <rect x="40" y="434" width="196" height="26" rx="6" fill="#fcf7ec" stroke="#e3d5bc"/>
+    <circle cx="54" cy="447" r="4" fill="#4f9d69"/>
+    <text x="66" y="451" fill="#3a2f22">dsh-claude-style (羊皮纸)</text>
+  </g>
+
+  <!-- Persona Status Badge at Bottom of Sidebar -->
+  <rect x="38" y="654" width="202" height="68" rx="8" fill="#efe4cf" stroke="#dcc9a9"/>
+  <text x="50" y="676" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#8c4c26">✓ Persona 闭环已校验</text>
+  <text x="50" y="695" font-family="'SF Mono', Menlo, monospace" font-size="11" fill="#5c4e3d">rules.md + rules.local.md</text>
+  <text x="50" y="712" font-family="'SF Mono', Menlo, monospace" font-size="11" fill="#5c4e3d">permission: workspace-write</text>
+
+  <!-- Main Chat Area -->
+  <!-- User Bubble (right edge aligned to x=1146, widened left so the 15.5px text ends at ~1125) -->
+  <rect x="620" y="76" width="526" height="44" rx="10" fill="#f0e4cc" stroke="#e1d1b3"/>
+  <text x="638" y="103" font-family="'Songti SC', 'Noto Serif CJK SC', Georgia, serif" font-size="15.5" fill="#1d160e">对比 Python asyncio、多进程与线程池在 I/O 密集型抓取中的吞吐表现</text>
+
+  <!-- Step 1: Progress Anchor + Scope Statement -->
+  <rect x="282" y="130" width="430" height="26" rx="6" fill="#f5eddc" stroke="#e5d7be"/>
+  <text x="294" y="147" font-family="'PingFang SC', sans-serif" font-size="12" fill="#7c6850">进度 · 刚做：已运行 3 组本地基准脚本并采齐延迟日志｜下一步：出图与证据卡</text>
+
+  <!-- Scope statement wrapped into two lines so each line stays left of the card edge x=1146 -->
+  <text x="284" y="176" font-family="'Songti SC', 'Noto Serif CJK SC', serif" font-size="14" fill="#231b11"><tspan x="284">① 范围说明：本轮在同一本地 Mock HTTP 服务（并发 200、单次延迟 40ms）下核查三种方案的吞吐与内存开销，</tspan><tspan x="284" dy="20">先呈现图表与原始日志证据，最后给出推荐结论。</tspan></text>
+
+  <!-- Step 2: Interleaved Visualize Diagram Card (shifted down 12px to clear the wrapped scope line) -->
+  <g filter="url(#cardShadow)">
+    <rect x="282" y="212" width="864" height="196" rx="10" fill="#fcf7ec" stroke="#e4d5b9" stroke-width="1.2"/>
+  </g>
+  <text x="302" y="238" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#1e160d">② 原位解释图 · 三种并发模型吞吐对比（示例数据，请求数 / 秒，越高越好）</text>
+  <text x="1126" y="237" text-anchor="end" font-family="'SF Mono', Menlo, monospace" font-size="11.5" fill="#8b7962">visualize · 确定性 SVG</text>
+  <line x1="302" y1="250" x2="1126" y2="250" stroke="#ece0ca" stroke-width="1"/>
+
+  <!-- Horizontal Bar Chart inside Diagram Card -->
+  <g font-family="'PingFang SC', sans-serif">
+    <!-- Row 1: asyncio -->
+    <text x="302" y="283" font-size="14" font-weight="600" fill="#2b2116">asyncio + aiohttp</text>
+    <rect x="468" y="266" width="540" height="24" rx="5" fill="#b5673a"/>
+    <text x="1020" y="283" font-size="14" font-weight="700" fill="#8f4a22">4,620 req/s</text>
+
+    <!-- Row 2: ThreadPool -->
+    <text x="302" y="323" font-size="14" font-weight="600" fill="#2b2116">ThreadPoolExecutor</text>
+    <rect x="468" y="306" width="248" height="24" rx="5" fill="#d39c6a"/>
+    <text x="728" y="323" font-size="14" font-weight="700" fill="#6f5338">2,120 req/s</text>
+
+    <!-- Row 3: ProcessPool -->
+    <text x="302" y="363" font-size="14" font-weight="600" fill="#2b2116">ProcessPoolExecutor</text>
+    <rect x="468" y="346" width="112" height="24" rx="5" fill="#c7b59a"/>
+    <text x="592" y="363" font-size="14" font-weight="700" fill="#6b5f4e">960 req/s</text>
+  </g>
+  <text x="302" y="394" font-family="'PingFang SC', sans-serif" font-size="12" fill="#7c6d5a">客观读图：在 200 并发 I/O 等待场景下，asyncio 吞吐约为线程池的 2.18 倍、进程池的 4.81 倍，且无多进程序列化开销。</text>
+
+  <!-- Step 3: Warm Collapsible Evidence Card (E1-E2) -->
+  <g filter="url(#cardShadow)">
+    <rect x="282" y="420" width="864" height="190" rx="10" fill="#fcf7ec" stroke="#e4d5b9" stroke-width="1.2"/>
+  </g>
+  <text x="302" y="446" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#1e160d">③ 证据（E1–E2）</text>
+  <text x="1126" y="445" text-anchor="end" font-family="'SF Mono', Menlo, monospace" font-size="11.5" fill="#8b7962">原生 &lt;details&gt; 暖色折叠卡</text>
+
+  <!-- E1 Expanded -->
+  <rect x="300" y="458" width="828" height="96" rx="7" fill="#f7efdf" stroke="#e6d8be"/>
+  <text x="314" y="479" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#b5673a">▾ E1 · asyncio 基准实测输出：2000 请求耗时 0.433s，RSS 峰值 42 MB</text>
+  <text x="1114" y="478" text-anchor="end" font-family="'SF Mono', Menlo, monospace" font-size="11" fill="#6b5f4e">bench.py:48</text>
+  <rect x="314" y="489" width="800" height="54" rx="5" fill="#f2e7d2" stroke="#e2d3b7"/>
+  <text x="326" y="509" font-family="'SF Mono', Menlo, monospace" font-size="12" fill="#2c2217">$ python3 scripts/bench.py --mode asyncio --concurrency 200</text>
+  <text x="326" y="529" font-family="'SF Mono', Menlo, monospace" font-size="12" fill="#2c2217">completed=2000  elapsed=0.433s  throughput=4620.1 req/s  peak_rss=42.4MB</text>
+
+  <!-- E2 Collapsed -->
+  <rect x="300" y="564" width="828" height="34" rx="7" fill="#faf3e4" stroke="#e6d8be"/>
+  <text x="314" y="586" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#b5673a">▸ E2 · ThreadPool / ProcessPool 基准实测输出与 RSS 内存对比（点击展开原文）</text>
+  <text x="1114" y="585" text-anchor="end" font-family="'SF Mono', Menlo, monospace" font-size="11" fill="#6b5f4e">bench.py:72</text>
+
+  <!-- Step 4: Post-hoc Recommendation Block -->
+  <rect x="282" y="622" width="864" height="108" rx="10" fill="#f6ecda" stroke="#dfc9a6" stroke-width="1.2"/>
+  <text x="302" y="647" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#8f4a22">④ 【推荐结论】（非证据，可推翻）</text>
+  <text x="302" y="671" font-family="'Songti SC', 'Noto Serif CJK SC', serif" font-size="14.5" fill="#1e160d">• 推荐：纯网络 I/O 抓取优先采用 asyncio + aiohttp，并配合信号量限制并发上限。</text>
+  <text x="302" y="693" font-family="'Songti SC', 'Noto Serif CJK SC', serif" font-size="14.5" fill="#1e160d">• 依据：对应上方 E1 / E2 实测吞吐与峰值内存对比（4,620 vs 2,120 req/s）。</text>
+  <text x="302" y="715" font-family="'Songti SC', 'Noto Serif CJK SC', serif" font-size="14.5" fill="#5e503f">• 边界与假设：若后续混入重 CPU 解析（如 PDF OCR），需将解析阶段卸载至独立进程池。</text>
+</svg>

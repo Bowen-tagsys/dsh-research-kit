@@ -1,0 +1,1 @@
+{ "meta": { "title": "Conversation export", "description": "Export the current conversation, including rendered cards, as one standalone HTML file that works offline. Side effect: enabling this plugin disables ui-message-feedback via a profile patch, so the 👍/👎 feedback buttons disappear from the message action row.", "detail": "docs/DETAIL.md" } }

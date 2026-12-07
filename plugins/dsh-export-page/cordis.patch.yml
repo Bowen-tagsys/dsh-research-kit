@@ -1,0 +1,8 @@
+# 1) 拿掉消息动作条上的 👍 / 👎（它由 shipped 插件 ui-message-feedback 渲染）
+- id: ui-message-feedback
+  disabled: true
+
+# 2) 装上「导出本轮」：按钮本身由 client 半边注册进 assistant-actions 插槽
+- insert:
+    - id: export-page
+      name: dsh-export-page

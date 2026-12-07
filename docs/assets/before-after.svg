@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340">
+  <rect width="1120" height="340" rx="14" fill="#fbf6eb" stroke="#e4d6bd" stroke-width="1.5"/>
+
+  <text x="36" y="42" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="18.5" font-weight="700" fill="#1e160d">为什么需要 DSH Research Kit？（原生痛点 vs 开箱解决）</text>
+
+  <!-- Table Header -->
+  <rect x="36" y="60" width="220" height="36" rx="6" fill="#efe2ca"/>
+  <rect x="266" y="60" width="388" height="36" rx="6" fill="#f5e3db"/>
+  <rect x="664" y="60" width="420" height="36" rx="6" fill="#e5f2e9"/>
+  <text x="146" y="83" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#4f3e2b">高频场景痛点</text>
+  <text x="460" y="83" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#8f3920">原生 DeepSeek Harness 现状</text>
+  <text x="874" y="83" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#235c38">接入 DSH Research Kit 后</text>
+
+  <!-- Row 1 -->
+  <rect x="36" y="106" width="220" height="48" rx="6" fill="#fcf7ec" stroke="#e6d9c1"/>
+  <rect x="266" y="106" width="388" height="48" rx="6" fill="#fffaf7" stroke="#ecd6cb"/>
+  <rect x="664" y="106" width="420" height="48" rx="6" fill="#f7fcf8" stroke="#cde2d3"/>
+  <text x="52" y="135" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#2b2116">系统规则易失效 / 升级漂移</text>
+  <text x="282" y="135" font-family="'PingFang SC', sans-serif" font-size="13" fill="#6b4b3e">出厂 standard 空 suffix 遮蔽自定义规则，升级后易静默失效</text>
+  <text x="680" y="135" font-family="'PingFang SC', sans-serif" font-size="13" fill="#275438">persona.sh build / check / verify 全闭环，直读 app.asar 校验</text>
+
+  <!-- Row 2 -->
+  <rect x="36" y="162" width="220" height="48" rx="6" fill="#fcf7ec" stroke="#e6d9c1"/>
+  <rect x="266" y="162" width="388" height="48" rx="6" fill="#fffaf7" stroke="#ecd6cb"/>
+  <rect x="664" y="162" width="420" height="48" rx="6" fill="#f7fcf8" stroke="#cde2d3"/>
+  <text x="52" y="191" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#2b2116">AI 爱先下结论、混杂推断</text>
+  <text x="282" y="191" font-family="'PingFang SC', sans-serif" font-size="13" fill="#6b4b3e">直接抛“应该/显然”，长文本里难以核对原始命令与出处</text>
+  <text x="680" y="191" font-family="'PingFang SC', sans-serif" font-size="13" fill="#275438">强约束「先解释图 + 暖色 E1–En 证据卡」，【推荐结论】后置</text>
+
+  <!-- Row 3 -->
+  <rect x="36" y="218" width="220" height="48" rx="6" fill="#fcf7ec" stroke="#e6d9c1"/>
+  <rect x="266" y="218" width="388" height="48" rx="6" fill="#fffaf7" stroke="#ecd6cb"/>
+  <rect x="664" y="218" width="420" height="48" rx="6" fill="#f7fcf8" stroke="#cde2d3"/>
+  <text x="52" y="247" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#2b2116">复杂任务黑盒、压缩后失忆</text>
+  <text x="282" y="247" font-family="'PingFang SC', sans-serif" font-size="13" fill="#6b4b3e">闷头试错十几轮不报进度；上下文压缩后直接忘掉输出规范</text>
+  <text x="680" y="247" font-family="'PingFang SC', sans-serif" font-size="13" fill="#275438">两阶段进度锚点 + 连续失败 2 次即停 + 压缩后强制重读自检</text>
+
+  <!-- Row 4 -->
+  <rect x="36" y="274" width="220" height="48" rx="6" fill="#fcf7ec" stroke="#e6d9c1"/>
+  <rect x="266" y="274" width="388" height="48" rx="6" fill="#fffaf7" stroke="#ecd6cb"/>
+  <rect x="664" y="274" width="420" height="48" rx="6" fill="#f7fcf8" stroke="#cde2d3"/>
+  <text x="52" y="303" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#2b2116">界面字号割裂、对话难归档</text>
+  <text x="282" y="295" font-family="'PingFang SC', sans-serif" font-size="13" fill="#6b4b3e">2K/4K 屏侧栏按钮字太小；渲染后的图表卡片复制出来全丢</text>
+  <text x="282" y="313" font-family="'PingFang SC', sans-serif" font-size="12" fill="#8b695b">只能手动截长图保存</text>
+  <text x="680" y="295" font-family="'PingFang SC', sans-serif" font-size="13" fill="#275438">内置 dsh-ui-uplift（1.35× 缩放）+ dsh-export-page（单文件</text>
+  <text x="680" y="313" font-family="'PingFang SC', sans-serif" font-size="13" fill="#275438">HTML 完整保留正文与渲染卡片）</text>
+</svg>

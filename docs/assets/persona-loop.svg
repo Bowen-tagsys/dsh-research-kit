@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a643d"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="420" rx="14" fill="#fbf6eb" stroke="#e4d6bd" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="44" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="19" font-weight="700" fill="#1e160d">Persona 规则闭环 &amp; 双轨隐私隔离架构</text>
+  <text x="36" y="68" font-family="'PingFang SC', sans-serif" font-size="13.5" fill="#6b5f4e">解决 DSH 出厂预设遮蔽、版本升级配置漂移、以及「开源共享 vs 个人隐私」难以兼得的三大工程痛点</text>
+
+  <!-- Column 1: Dual-Track Sources -->
+  <rect x="36" y="98" width="256" height="118" rx="10" fill="#fcf7ec" stroke="#c89060" stroke-width="1.5"/>
+  <rect x="52" y="112" width="84" height="22" rx="4" fill="#e6f2ea"/>
+  <text x="94" y="127" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#2c6e45">公开入库</text>
+  <text x="52" y="156" font-family="'SF Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#1e160d">~/.dsh/persona/rules.md</text>
+  <text x="52" y="179" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#5c4e3d">先证据后结论 · 图文交替 · 工程门禁</text>
+  <text x="52" y="199" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#5c4e3d">检索协议 · 压缩后防遗忘自检</text>
+
+  <rect x="36" y="236" width="256" height="118" rx="10" fill="#f6ecda" stroke="#b5673a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="52" y="250" width="114" height="22" rx="4" fill="#f7e2d7"/>
+  <text x="109" y="265" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#9e3d1e">仅留本机 (.gitignore)</text>
+  <text x="52" y="294" font-family="'SF Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#1e160d">rules.local.md（可选）</text>
+  <text x="52" y="317" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#5c4e3d">私有目录禁令 · 实验室 GPU 服务器</text>
+  <text x="52" y="337" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#5c4e3d">个人路径与内部工具别名，永不入仓</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <path d="M 292 157 L 352 198" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 292 295 L 352 248" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: persona.py Engine -->
+  <rect x="358" y="122" width="260" height="214" rx="12" fill="#f4e8d2" stroke="#b5673a" stroke-width="1.8"/>
+  <text x="488" y="154" text-anchor="middle" font-family="'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#8f4a22">persona.sh / persona.py</text>
+  <line x1="378" y1="168" x2="598" y2="168" stroke="#dec8a6" stroke-width="1"/>
+
+  <rect x="376" y="182" width="224" height="36" rx="6" fill="#fcf7ec" stroke="#dfd0b4"/>
+  <text x="388" y="205" font-family="'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#2c2115">build  → 自动备份 + 合并注入</text>
+
+  <rect x="376" y="228" width="224" height="36" rx="6" fill="#fcf7ec" stroke="#dfd0b4"/>
+  <text x="388" y="251" font-family="'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#2c2115">check  → 对比 app.asar 防漂移</text>
+
+  <rect x="376" y="274" width="224" height="36" rx="6" fill="#fcf7ec" stroke="#dfd0b4"/>
+  <text x="388" y="297" font-family="'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#2c2115">verify → 读 .zstd 日志实证</text>
+
+  <!-- Top input: app.asar -->
+  <rect x="394" y="42" width="188" height="40" rx="8" fill="#efe6d5" stroke="#cbb898"/>
+  <text x="488" y="67" text-anchor="middle" font-family="'SF Mono', Menlo, monospace" font-size="12" font-weight="600" fill="#4f4334">DSH app.asar 出厂预设</text>
+  <path d="M 488 82 L 488 118" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Arrow Col 2 -> Col 3 (forked: right column has two boxes, so branch into both instead of pointing at the gap) -->
+  <path d="M 618 228 L 646 228" stroke="#9a643d" stroke-width="2" fill="none"/>
+  <path d="M 646 228 L 672 162" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 646 228 L 672 300" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: Profile Patch & Verification -->
+  <rect x="684" y="106" width="398" height="106" rx="10" fill="#fcf7ec" stroke="#d9c6a5" stroke-width="1.5"/>
+  <text x="704" y="135" font-family="'SF Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#1e160d">profiles/desktop/cordis.patch.yml</text>
+  <text x="704" y="160" font-family="'PingFang SC', sans-serif" font-size="13" fill="#5c4e3d">自动生成带 BEGIN/END 标记的 preset-standard 覆盖块</text>
+  <text x="704" y="183" font-family="'PingFang SC', sans-serif" font-size="13" fill="#5c4e3d">每次构建自动生成时间戳 .bak 备份，不破坏其他插件配置</text>
+
+  <path d="M 883 212 L 883 246" stroke="#9a643d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <rect x="684" y="252" width="398" height="104" rx="10" fill="#eef6f0" stroke="#9ac4a7" stroke-width="1.5"/>
+  <text x="704" y="280" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#245d3a">✓ 确定性闭环验证（非“感觉生效了”）</text>
+  <text x="704" y="305" font-family="'PingFang SC', sans-serif" font-size="13" fill="#375743">1. 重启 DSH 开新会话 → persona.sh verify 解压最新 .zstd 日志</text>
+  <text x="704" y="328" font-family="'PingFang SC', sans-serif" font-size="13" fill="#375743">2. 核对系统提示首尾锚点完全一致，退出码 0 才算真正生效</text>
+
+  <!-- Footer Guardrail Banner -->
+  <rect x="36" y="372" width="1046" height="32" rx="6" fill="#f2e8d4"/>
+  <text x="559" y="393" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#6f5236">安全门禁：推送前可运行 scripts/audit_privacy.sh（或自行装为 pre-push hook）扫描密钥、绝对路径与备份文件；命中即非零退出</text>
+</svg>
