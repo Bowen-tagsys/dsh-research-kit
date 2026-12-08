@@ -1,0 +1,233 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install PyYAML
+        run: |
+          set -euo pipefail
+          python3 -m pip install pyyaml
+          python3 -c "import sys, yaml; print('PYTHON_BOOTSTRAP_OK', sys.version.split()[0], yaml.__version__)"
+
+      - name: Privacy & secrets audit
+        run: bash scripts/audit_privacy.sh
+
+      - name: Shell syntax & dry-run
+        run: |
+          set -euo pipefail
+          bash -n install.sh scripts/audit_privacy.sh scripts/new-project.sh
+          sh -n scripts/persona.sh
+          echo "SHELL_SYNTAX_OK"
+
+          dryrun_out="$(bash install.sh --full --dry-run 2>&1)"
+          printf '%s\n' "$dryrun_out"
+          if printf '%s\n' "$dryrun_out" | grep -F 'dsh plugin --profile desktop'; then
+            echo "::error::dry-run 仍出现 dsh plugin --profile desktop（profile=desktop 必须拒绝该 CLI 路径）"
+            exit 1
+          fi
+          echo "DRY_RUN_NO_DSH_PLUGIN_DESKTOP_OK"
+
+      - name: Python 3.9 compatibility & regression
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/persona.py scripts/models_sync.py skills/office-native/bridge.py
+          echo "PY_COMPILE_OK"
+
+          python3 skills/office-native/bridge.py --help > /dev/null
+          python3 scripts/persona.py --help > /dev/null
+          echo "PY_HELP_OK"
+
+          # 额外门禁：用 3.9 语法版本再解析一遍，防止 3.10+ 语法（如 match / X | Y 类型）混入
+          python3 - <<'PY'
+          import ast
+
+          for path in ("scripts/persona.py", "scripts/models_sync.py", "skills/office-native/bridge.py"):
+              with open(path, encoding="utf-8") as fh:
+                  ast.parse(fh.read(), filename=path, feature_version=(3, 9))
+              print("PY39_GRAMMAR_OK", path)
+          PY
+
+          # 内存内验证：build() 在无标记时按 `^- id: preset-standard$` 切片删除旧块，
+          # 必须不破坏紧随其后的下一条 YAML 记录。
+          python3 - <<'PY'
+          import re
+
+          import yaml
+
+          SAMPLE = """- id: ui-chat
+            name: '@deepseek-ai/dsh-client-ui-chat'
+            config:
+              transcriptView: verbose
+
+          - id: preset-standard
+            name: '@deepseek-ai/dsh-tui-preset'
+            config:
+              prefix: You are a coding agent.
+              suffix: |
+                # old rules
+                old line one
+              plugins:
+                - id: persona
+                  config:
+                    prefix: hi
+
+          - id: ui-theme
+            name: '@deepseek-ai/dsh-client-ui-theme'
+            config:
+              preference: light
+              fontSize: 22
+
+          - id: permission
+            name: '@deepseek-ai/dsh-permission-presets'
+            config:
+              presets:
+                read-only:
+                  sandbox: read-only
+                  approval: ask
+          """
+
+
+          def slice_preset_pair(text):
+              # 与 scripts/persona.py build() 中的无标记分支逐字一致
+              match = re.search(r"(?m)^- id: preset-standard$", text)
+              if not match:
+                  return text, False
+              start = match.start()
+              nxt = re.search(r"(?m)^- id: ", text[match.end():])
+              end = match.end() + nxt.start() if nxt else len(text)
+              return text[:start] + text[end:], True
+
+
+          sliced, found = slice_preset_pair(SAMPLE)
+          assert found, "切片未触发：样本文本里没有中间位置的 preset-standard 块"
+
+          doc = yaml.safe_load(sliced)
+          ids = [row["id"] for row in doc]
+          assert ids == ["ui-chat", "ui-theme", "permission"], ids
+          assert doc[1]["config"] == {"preference": "light", "fontSize": 22}, doc[1]
+          assert doc[2]["config"]["presets"]["read-only"]["approval"] == "ask", doc[2]
+          assert "preset-standard" not in sliced
+
+          sliced_again, found_again = slice_preset_pair(sliced)
+          assert not found_again and sliced_again == sliced, "切片不幂等"
+
+          print("PERSONA_SLICE_OK")
+          PY
+
+      - name: Plugin JS syntax
+        run: |
+          set -euo pipefail
+          for f in \
+            plugins/dsh-export-page/client.js \
+            plugins/dsh-export-page/index.js \
+            plugins/dsh-ui-uplift/client.js \
+            plugins/dsh-ui-uplift/index.js
+          do
+            node --check "$f"
+          done
+          echo "NODE_CHECK_OK"
+
+      - name: JSON / YAML / SVG validation
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          import yaml
+
+          failures = []
+          checked = 0
+
+
+          def report(kind, path, exc):
+              failures.append((kind, path, str(exc)))
+              print(f"  FAIL {kind} {path}: {exc}")
+
+
+          # 用 pathlib.rglob（不跳过点开头目录，如 .github），避免校验集被静默缩小
+          json_files = sorted(str(p) for p in Path(".").rglob("*.json"))
+          for path in json_files:
+              checked += 1
+              try:
+                  with open(path, encoding="utf-8") as fh:
+                      json.load(fh)
+              except Exception as exc:  # noqa: BLE001
+                  report("json", path, exc)
+              else:
+                  print(f"  ok   json {path}")
+
+          yaml_files = sorted(
+              ["templates/cordis.patch.example.yml", ".github/workflows/ci.yml"]
+              + [str(p) for p in Path("plugins").glob("*/cordis.patch.yml")]
+          )
+          for path in yaml_files:
+              checked += 1
+              try:
+                  with open(path, encoding="utf-8") as fh:
+                      yaml.safe_load(fh)
+              except Exception as exc:  # noqa: BLE001
+                  report("yaml", path, exc)
+              else:
+                  print(f"  ok   yaml {path}")
+
+          svg_files = sorted(
+              [str(p) for p in Path("docs/assets").glob("*.svg")]
+              + [str(p) for p in Path("plugins").glob("*/icon.svg")]
+          )
+          for path in svg_files:
+              checked += 1
+              try:
+                  root = ET.parse(path).getroot()
+                  if root.tag != "{http://www.w3.org/2000/svg}svg":
+                      raise ValueError(f"根元素不是 svg：{root.tag}")
+                  if not root.get("viewBox"):
+                      raise ValueError("缺少 viewBox")
+              except Exception as exc:  # noqa: BLE001
+                  report("svg", path, exc)
+              else:
+                  print(f"  ok   svg  {path}")
+
+          # 防空跑：三类必须各自校验到文件，找不到即视为门禁失效（避免集合被静默缩小）
+          if not json_files:
+              failures.append(("guard", "*.json", "未发现任何 json 文件"))
+          if not [p for p in yaml_files if p.startswith("plugins/")]:
+              failures.append(("guard", "plugins/*/cordis.patch.yml", "未发现任何插件 patch 文件"))
+          if not svg_files:
+              failures.append(("guard", "*.svg", "未发现任何 svg 文件"))
+
+          print(f"CHECKED_FILES={checked}")
+          if failures:
+              print(f"VALIDATION_FAILED={len(failures)}")
+              sys.exit(1)
+          print("DATA_VALIDATION_OK")
+          PY
