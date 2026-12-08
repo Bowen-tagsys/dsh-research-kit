@@ -54,6 +54,44 @@ jobs:
           fi
           echo "DRY_RUN_NO_DSH_PLUGIN_DESKTOP_OK"
 
+          # Antigravity 桥接安装脚本：语法 / 可执行位 / help / dry-run 零写入 / 负向参数
+          bash -n antigravity-bridge/install-bridge.sh
+          echo "BRIDGE_SYNTAX_OK"
+
+          if [ ! -x antigravity-bridge/install-bridge.sh ]; then
+            echo "::error::antigravity-bridge/install-bridge.sh 缺少可执行位"
+            exit 1
+          fi
+
+          bash antigravity-bridge/install-bridge.sh --help > /dev/null
+          echo "BRIDGE_HELP_OK"
+
+          bridge_dry="$(bash antigravity-bridge/install-bridge.sh --dry-run 2>&1)"
+          printf '%s\n' "$bridge_dry"
+          if ! printf '%s\n' "$bridge_dry" | grep -F '[dry-run] 预览完成，未修改任何文件'; then
+            echo "::error::install-bridge.sh --dry-run 未打印完成标记"
+            exit 1
+          fi
+          if [ -e "${HOME}/.gemini/config/mcp_config.json" ] || [ -e "${HOME}/.gemini/config/plugins/dsh-bridge" ]; then
+            echo "::error::--dry-run 创建了反重力侧配置文件，违反零写入约定"
+            exit 1
+          fi
+          echo "BRIDGE_DRY_RUN_NO_WRITE_OK"
+
+          # 负向测试：带值选项缺参必须非零退出，且不得触发 set -u 的 unbound variable
+          bridge_neg_rc=0
+          bridge_neg_out="$(bash antigravity-bridge/install-bridge.sh --port 2>&1)" || bridge_neg_rc=$?
+          printf '%s\n' "$bridge_neg_out"
+          if [ "$bridge_neg_rc" -eq 0 ]; then
+            echo "::error::--port 缺参应以非零退出，实际 rc=0"
+            exit 1
+          fi
+          if printf '%s\n' "$bridge_neg_out" | grep -F 'unbound variable'; then
+            echo "::error::--port 缺参触发 unbound variable（应被参数检查提前拦截）"
+            exit 1
+          fi
+          echo "BRIDGE_NEGATIVE_ARG_OK"
+
       - name: Python 3.9 compatibility & regression
         run: |
           set -euo pipefail

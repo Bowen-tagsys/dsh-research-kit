@@ -63,12 +63,19 @@ Antigravity (brain: B1 decompose / B2 irreversible sign-off / B3 final review)
 Local DSH (hands: agent fan-out ≤6 / segmented reading / code edits / read-only session index)
 ```
 
+One command wires up both sides (`--dry-run` previews every step without touching a file):
+
+```bash
+bash antigravity-bridge/install-bridge.sh --dry-run
+bash antigravity-bridge/install-bridge.sh
+```
+
 - **DSH side:** install `@ipumpkin/dsh-mcp-server`, then enable the `harness-mcp-server` block in `cordis.patch.yml` (`host: 127.0.0.1`, `port: 8090`, `provider: opencode-go`, `model: deepseek-v4.1-flash`, `preset: standard`, `maxAgents: 6`).
 - **Antigravity side:** merge `antigravity-bridge/mcp_config.example.json` into `~/.gemini/config/mcp_config.json`. Antigravity 2.0 uses the `url` field (legacy `serverUrl` still accepted) pointing at the Streamable HTTP `/mcp` endpoint — the old `/sse` transport is not supported.
 - **Always-On rules:** deploy `antigravity-bridge/plugin.json` and `dsh-delegation.md` as the native Antigravity plugin `plugins/dsh-bridge` (`~/.gemini/config/plugins/dsh-bridge/plugin.json` plus `~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md`). An enabled plugin injects its `rules/AGENTS.md` into every new session; loose files in `~/.gemini/config/rules/*.md` do not.
 - **Acceptance:** `lsof -nP -iTCP:8090 -sTCP:LISTEN` → `initialize` / `tools/list` probe → confirm `dsh_local` is connected in the Antigravity `/mcp` panel → run one minimal delegation with a task-split table.
 
-Full setup and the four-step acceptance path: [`antigravity-bridge/README.md`](antigravity-bridge/README.md).
+Full setup, the one-click installer flags, and the four-step acceptance path: [`antigravity-bridge/README.md`](antigravity-bridge/README.md) (中文: [`antigravity-bridge/README.zh-CN.md`](antigravity-bridge/README.zh-CN.md)).
 
 ## Repository Layout
 
@@ -93,10 +100,12 @@ dsh-research-kit/
 │   ├── dsh-export-page/           # In-house: export conversation + rendered cards to one HTML file
 │   └── dsh-ui-uplift/             # In-house: 1.35× interface font scaling and typography fixes
 ├── antigravity-bridge/            # Antigravity × local DSH bridge (MCP config / delegation rules / guide)
+│   ├── install-bridge.sh          # One-command deployer for both sides (--dry-run / --port / --provider / --model)
 │   ├── plugin.json                # Antigravity 2.0 native plugin manifest (Always-On global rules)
 │   ├── mcp_config.example.json    # Antigravity MCP template (dsh_local → 127.0.0.1:8090/mcp)
 │   ├── dsh-delegation.md          # Sanitised brain-and-hands delegation and routing rules
-│   └── README.md                  # Install, deploy, and end-to-end acceptance
+│   ├── README.md                  # Install, deploy, and end-to-end acceptance
+│   └── README.zh-CN.md            # Same guide in Chinese
 └── templates/
     ├── cordis.patch.example.yml   # Sanitised config template (defaults to workspace-write)
     └── package.example.json       # Reference desktop plugin manifest

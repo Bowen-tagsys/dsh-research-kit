@@ -1,59 +1,92 @@
-# Antigravity × 本机 DSH 桥接
+# Antigravity × Local DSH Bridge
 
-把**强模型 IDE（反重力 / Antigravity）当大脑**，把**本机 DeepSeek Harness 当手脚**：
-大脑只做拆解、裁决与终审，重活（读长文、跑测试、批量改代码、搜集证据）交给本机便宜的 1M 上下文多 Agent 执行器落地。
+English | [中文](./README.zh-CN.md)
 
-两端通过 MCP（Model Context Protocol）对接，全部流量只走回环地址 `127.0.0.1`，不出网。
+Put a **strong-model IDE (Antigravity) in the driver's seat** and let **local DeepSeek Harness do the heavy lifting**. The brain decomposes work, adjudicates irreversible actions, and signs off; long reads, test runs, bulk edits, and evidence gathering go to a cheap 1M-context multi-agent executor on the same machine.
+
+The two sides speak MCP (Model Context Protocol), and every byte stays on the loopback interface `127.0.0.1`.
 
 ```text
-┌─────────────────────────┐        MCP over HTTP         ┌──────────────────────────┐
-│ 反重力（强模型 / 贵 / 短上下文）│ ───────────────────────────▶ │ 本机 DSH（廉价 / 1M 上下文）  │
-│  B1 拆解裁决                │   http://127.0.0.1:8090/mcp  │  ├─ agent 编排（≤6）        │
-│  B2 不可逆签字              │ ◀─────────────────────────── │  ├─ 分段精读 / 检索          │
-│  B3 终审与对外表达          │      证据卡 + 真实 Verifier 输出 │  ├─ 代码修改 / 跑测试        │
-└─────────────────────────┘                              │  └─ 零 token 查历史会话索引   │
-                                                          └──────────────────────────┘
+┌────────────────────────────┐       MCP over HTTP        ┌──────────────────────────────┐
+│ Antigravity (brain)        │ ─────────────────────────▶ │ Local DSH (hands)            │
+│  B1 decompose / adjudicate │  127.0.0.1:8090/mcp        │  ├─ agent fan-out (≤6)       │
+│  B2 sign off irreversible  │ ◀───────────────────────── │  ├─ segmented deep reading   │
+│  B3 final review           │  evidence cards + verifier │  ├─ code edits / test runs   │
+└────────────────────────────┘                            │  └─ zero-token session index │
+                                                          └──────────────────────────────┘
 ```
 
-为什么要这样拆：大脑的 token 最贵、上下文最短，让它去读 3000 行仓库或 80 页 PDF 是纯浪费；
-而「读得多、跑得多、改得多」恰好是本机廉价大上下文多 Agent 的强项。分工后，同一预算能做完的活量级不同。
+Why split it this way: the brain's tokens are the most expensive and its context window the shortest, so making it read a 3,000-line repository or an 80-page PDF is pure waste. Reading, running, and editing at volume is exactly what a cheap large-context multi-agent executor is good at. Split the roles and the same budget buys a different order of magnitude of work.
 
 ---
 
-## 目录内容
+## What's in this directory
 
-| 文件 | 作用 |
+| File | Purpose |
 | --- | --- |
-| `plugin.json` | Antigravity 2.0 原生插件清单（放入 `~/.gemini/config/plugins/dsh-bridge/` 让全局规则 Always-On 生效） |
-| `mcp_config.example.json` | 反重力侧全局 MCP 配置模板（`dsh_local` → `http://127.0.0.1:8090/mcp`） |
-| `dsh-delegation.md` | 反重力侧的协作与分流规则：3 类大脑活、分段精读、防静默降级、Git 隔离、只读查历史 |
-| `README.md` | 本文，接入与验收步骤 |
+| `plugin.json` | Antigravity 2.0 native plugin manifest (drop it into `~/.gemini/config/plugins/dsh-bridge/` to make the global rules Always-On) |
+| `mcp_config.example.json` | Antigravity-side global MCP config template (`dsh_local` → `http://127.0.0.1:8090/mcp`) |
+| `dsh-delegation.md` | Brain-and-hands delegation rules for Antigravity: the three brain jobs, segmented reading, anti-silent-simplification, Git isolation, read-only session history |
+| `install-bridge.sh` | One-command deployer for both sides (see below) |
+| `README.md` | This file — setup and acceptance |
 
 ---
 
-## 一、DSH 侧：安装并启用 `@ipumpkin/dsh-mcp-server`
-
-### 1. 安装
+## One-click deploy (recommended)
 
 ```bash
-# 在 DSH 的 profile 目录里安装（路径以实际 profile 为准）
-cd ~/.dsh/profiles/desktop
-pnpm add github:ipumpkin/dsh-mcp-server
-# 若已在 npm 发布，也可用：pnpm add @ipumpkin/dsh-mcp-server
+# 1. Preview: prints every planned action, writes nothing
+bash antigravity-bridge/install-bridge.sh --dry-run
+
+# 2. Real run
+bash antigravity-bridge/install-bridge.sh
 ```
 
-非 desktop profile 也可以用 DSH CLI：
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--dry-run` | off | Prints every planned step and exits without touching a file. Always run this first. |
+| `--port <n>` | `8090` | MCP listen port, applied consistently to both the DSH block and the Antigravity `url` |
+| `--provider <id>` | `opencode-go` | Provider the DSH executor uses |
+| `--model <id>` | `deepseek-v4.1-flash` | Model the DSH executor uses |
+| `--skip-dsh-install` | off | Skips installing `@ipumpkin/dsh-mcp-server` on the DSH side (use when that side is already provisioned by hand) |
+
+The one-click path covers four things that have to stay in sync, which is why doing them by hand drifts:
+
+1. the `@ipumpkin/dsh-mcp-server` dependency on the DSH side;
+2. the `harness-mcp-server` block in `cordis.patch.yml` (`host: 127.0.0.1`, port, provider, model, `preset: standard`, `maxAgents: 6`);
+3. the Antigravity-side MCP config (`dsh_local` → `http://127.0.0.1:<port>/mcp`);
+4. the Antigravity native plugin at `~/.gemini/config/plugins/dsh-bridge/`.
+
+Restart DSH Desktop afterwards, then continue with [end-to-end acceptance](#end-to-end-acceptance-four-steps-all-reproducible).
+
+> The script prints each step it performs. If that output ever disagrees with this guide, the script is authoritative for your checkout — the manual sections below remain the reference for what "correct" looks like.
+
+---
+
+## Manual setup
+
+### 1. DSH side: install and enable `@ipumpkin/dsh-mcp-server`
+
+#### 1.1 Install
+
+```bash
+# Install inside the DSH profile directory (adjust to your actual profile)
+cd ~/.dsh/profiles/desktop
+pnpm add github:ipumpkin/dsh-mcp-server
+# If it is published on npm, the registry form also works: pnpm add @ipumpkin/dsh-mcp-server
+```
+
+Non-desktop profiles can use the DSH CLI instead:
 
 ```bash
 dsh plugin add @ipumpkin/dsh-mcp-server
 ```
 
-> desktop profile 建议在 DSH Desktop 应用内插件市场安装，或用上面内置的 pnpm 方式，避免命令行与应用内清单不同步。
+> On the `desktop` profile, prefer the in-app plugin marketplace or the bundled pnpm shown above; mixing the CLI in can desync the app manifest from the installed tree.
 
-### 2. 启用（可选能力，默认关闭）
+#### 1.2 Enable (optional capability, off by default)
 
-参考 [`templates/cordis.patch.example.yml`](../templates/cordis.patch.example.yml) 末尾的 `harness-mcp-server` 段，把注释取消后合并进
-`~/.dsh/profiles/desktop/cordis.patch.yml`：
+Copy the `harness-mcp-server` block from the end of [`templates/cordis.patch.example.yml`](../templates/cordis.patch.example.yml), uncomment it, and merge it into `~/.dsh/profiles/desktop/cordis.patch.yml`:
 
 ```yaml
 - id: harness-mcp-server
@@ -67,32 +100,32 @@ dsh plugin add @ipumpkin/dsh-mcp-server
     maxAgents: 6
 ```
 
-要点：
+Key points:
 
-- `host` **必须**是 `127.0.0.1`，不要写 `0.0.0.0`——否则 MCP 端口会暴露到局域网。
-- `preset: standard` 让执行器继承本仓库的规则内核（证据优先 / 失败即停 / 门禁），不要换成裸预设。
-- `maxAgents: 6` 是并发上限；调高前先确认机器内存与 API 配额。
+- `host` **must** be `127.0.0.1`. `0.0.0.0` would expose the MCP port to your LAN.
+- `preset: standard` makes the executor inherit this kit's rule core (evidence first / stop after two failures / gates). Do not swap in a bare preset.
+- `maxAgents: 6` is the concurrency cap; check memory and API quota before raising it.
 
-### 3. 重启并确认端口
+#### 1.3 Restart and confirm the port
 
-重启 DSH Desktop 后：
+After restarting DSH Desktop:
 
 ```bash
 lsof -nP -iTCP:8090 -sTCP:LISTEN
 ```
 
-期望看到 `LISTEN` 且地址为 `127.0.0.1:8090`（出现 `*:8090` 说明绑错了，回去改 `host`）。
+You want `LISTEN` on `127.0.0.1:8090`. A `*:8090` binding means `host` is wrong — go back and fix it.
 
 ---
 
-## 二、反重力侧：部署 MCP 配置与规则
+### 2. Antigravity side: MCP config and rules
 
-### 1. 放 MCP 配置
+#### 2.1 Add the MCP config
 
-把 `mcp_config.example.json` 的内容合并进反重力的全局配置文件：
+Merge `mcp_config.example.json` into Antigravity's config:
 
-- 全局：`~/.gemini/config/mcp_config.json`（对所有项目生效，**推荐**）
-- 工作区：`<workspace>/.agents/mcp_config.json`（只对该工作区生效）
+- Global: `~/.gemini/config/mcp_config.json` (applies to every project — **recommended**)
+- Workspace: `<workspace>/.agents/mcp_config.json` (that workspace only)
 
 ```json
 {
@@ -104,11 +137,11 @@ lsof -nP -iTCP:8090 -sTCP:LISTEN
 }
 ```
 
-> Antigravity 2.0 官方标准字段为 `url`（也兼容旧键 `serverUrl`），指向 Streamable HTTP 端点 `/mcp`（不支持旧式 `/sse`）。
+> Antigravity 2.0's standard field is `url` (the legacy `serverUrl` key is still accepted). It must point at the Streamable HTTP endpoint `/mcp`; the old `/sse` transport is not supported.
 
-### 2. 以原生 Plugin 方式部署全局 Always-On 协作规则（关键）
+#### 2.2 Deploy the global Always-On rules as a native plugin (the critical step)
 
-在 Antigravity 2.0 中，松散放在 `~/.gemini/config/rules/*.md` 的无 frontmatter 文件**不会**自动注入每个新会话；最稳妥的官方方式是部署为原生本地插件（默认启用，且可在右上角「插件」菜单一键开关）：
+In Antigravity 2.0, loose files in `~/.gemini/config/rules/*.md` without frontmatter are **not** injected into every new session. The supported way is a native local plugin, enabled by default and toggleable from the top-right "Plugins" menu:
 
 ```bash
 mkdir -p ~/.gemini/config/plugins/dsh-bridge/rules
@@ -116,15 +149,15 @@ cp antigravity-bridge/plugin.json ~/.gemini/config/plugins/dsh-bridge/plugin.jso
 cp antigravity-bridge/dsh-delegation.md ~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md
 ```
 
-插件内的 `rules/AGENTS.md` 为纯 Markdown、无需 frontmatter，只要插件处于启用状态就会在**每一个新会话**中 100% Always-On 生效。
+`rules/AGENTS.md` inside a plugin is plain Markdown that needs no frontmatter: as long as the plugin is enabled, it is injected with 100% Always-On coverage in **every new session**.
 
-部署完成后，新开一个任意会话问一句「你现在按哪套分工规则工作」，确认模型能识别 `dsh_local` 并复述出默认先拆给 DSH 的分工规则。
+After deploying, open any new session and ask "which routing rules are you working under?" — the model should recognise `dsh_local` and restate the rule that work is delegated to DSH first.
 
 ---
 
-## 三、端到端验收（四步，全部可复现）
+## End-to-end acceptance (four steps, all reproducible)
 
-### 步骤 1：MCP 端点存活
+### Step 1: the MCP endpoint is alive
 
 ```bash
 curl -sS -X POST http://127.0.0.1:8090/mcp \
@@ -133,9 +166,9 @@ curl -sS -X POST http://127.0.0.1:8090/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0.0.1"}}}'
 ```
 
-期望：返回 JSON-RPC 结果，含 `serverInfo` 与 `capabilities`。若连不上 → 回步骤一查端口与 `host`。
+Expect a JSON-RPC result containing `serverInfo` and `capabilities`. If it will not connect, go back to section 1 for the port and `host`.
 
-### 步骤 2：工具清单可见
+### Step 2: the tool list is visible
 
 ```bash
 curl -sS -X POST http://127.0.0.1:8090/mcp \
@@ -144,47 +177,47 @@ curl -sS -X POST http://127.0.0.1:8090/mcp \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
 ```
 
-期望：`tools` 数组里有 DSH 暴露的委派/执行类工具。
+Expect a `tools` array with DSH's delegation and execution tools.
 
-### 步骤 3：反重力侧已连上
+### Step 3: Antigravity is connected
 
-在反重力里执行 `/mcp`（或打开 MCP 管理面板），确认 `dsh_local` 状态为已连接、工具数量与步骤 2 一致。
+Run `/mcp` in Antigravity (or open the MCP panel) and confirm `dsh_local` shows as connected, with a tool count matching step 2.
 
-### 步骤 4：跑一个最小真实委派
+### Step 4: run one minimal real delegation
 
-给反重力的指令（复制即用）：
+Paste this into Antigravity:
 
 ```text
-按 dsh-delegation.md 执行：
-1) 先写 3–6 行分工表（大脑做什么 / DSH 做什么 / 交付物 / 验收方式）；
-2) 派 DSH 统计本仓库有多少个 Markdown 文件、各自行数最多的前 3 个，要求每条结论带 文件:行号；
-3) 你只读返回的证据卡做汇总，结论单独成段并标注「可推翻」。
+Follow dsh-delegation.md:
+1) Write a 3-6 line task-split table first (what the brain does / what DSH does / deliverable / acceptance);
+2) Have DSH count the Markdown files in this repository and list the three with the most lines, requiring file:line for every claim;
+3) Summarise only from the returned evidence cards; put the conclusion in its own paragraph marked "falsifiable".
 ```
 
-通过标准（缺一不算通过）：
+Pass criteria (all four required):
 
-- 出现了分工表，且实际调用与表一致；
-- 事实结论带 `文件:行号`，可用 `wc -l` 独立复核；
-- 结论与证据分区，没有先下结论后补证据；
-- 全程没有把整篇文件塞进大脑上下文（看工具调用次数与内容规模即可判断）。
+- a task-split table appears and the actual calls match it;
+- factual claims carry `file:line` and can be re-checked independently with `wc -l`;
+- conclusions and evidence stay in separate blocks, with nothing concluded before the evidence;
+- no whole file is ever shoved into the brain's context (judge by call count and payload size).
 
 ---
 
-## 四、常见问题
+## Troubleshooting
 
-| 现象 | 原因 | 处理 |
+| Symptom | Cause | Fix |
 | --- | --- | --- |
-| 反重力里 MCP 一直「未连接」 | 端口没起或端点未指向 `/mcp` | `lsof -nP -iTCP:8090` 确认监听并核对 `url` 字段 |
-| 新会话不主动调用 `dsh_local` | 规则放到了松散目录未被 Always-On 注入 | 按上文装为 `~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md` |
-| 连上了但工具列表为空 | 插件装了没启用（`cordis.patch.yml` 仍是注释状态） | 取消注释后重启 DSH |
-| 执行器不遵守证据规则 | `preset` 不是 `standard`，或规则没落到反重力侧 | 改 `preset: standard`；重新部署 `dsh-bridge` 插件 |
-| 端口被别的进程占用 | 8090 冲突 | 换端口，同时改 `mcp_config.json` 的 `url` 与 DSH 配置的 `port` |
+| Antigravity shows MCP as "not connected" | Port not listening, or the endpoint does not point at `/mcp` | `lsof -nP -iTCP:8090` to confirm the listener, then verify the `url` field |
+| New sessions never call `dsh_local` | Rules were left in the loose directory and never injected Always-On | Deploy them as `~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md` |
+| Connected but the tool list is empty | Plugin installed but not enabled (`cordis.patch.yml` block still commented out) | Uncomment, then restart DSH |
+| The executor ignores the evidence rules | `preset` is not `standard`, or the rules never reached Antigravity | Set `preset: standard`; redeploy the `dsh-bridge` plugin |
+| Port already taken by another process | 8090 conflict | Change the port and update both the Antigravity `url` and the DSH `port` |
 
 ---
 
-## 安全边界
+## Security boundary
 
-- MCP 服务**只绑 `127.0.0.1`**，不暴露公网，不做端口转发。
-- 反重力侧只持有回环地址，不下载、不写入任何凭据到本配置模板。
-- `dsh-delegation.md` 已 100% 脱敏：不含个人路径、机构、服务器与账号信息，可直接进公开仓库。
-- 执行器的删除/覆盖/迁移等不可逆动作，仍按规则内核「先说明影响范围并等确认」执行。
+- The MCP server binds **`127.0.0.1` only** — never public, never port-forwarded.
+- The Antigravity side holds a loopback URL and nothing else; no credentials are downloaded into or stored by these templates.
+- `dsh-delegation.md` is fully sanitised: no personal paths, institutions, servers, or accounts, so it can ship in a public repository.
+- Irreversible actions from the executor (delete, overwrite, migrate) still follow the rule core: state the blast radius and wait for confirmation.

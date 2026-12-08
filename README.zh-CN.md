@@ -57,10 +57,12 @@ dsh-research-kit/
 │   ├── dsh-export-page/           # 自制插件：一键导出对话 + 渲染卡片为单文件 HTML
 │   └── dsh-ui-uplift/             # 自制插件：界面字号 1.35× 缩放与排版增强
 ├── antigravity-bridge/            # 反重力 × 本机 DSH 桥接（MCP 配置 / 分流规则 / 接入指南）
+│   ├── install-bridge.sh          # 两侧一键部署脚本（--dry-run / --port / --provider / --model）
 │   ├── plugin.json                # Antigravity 2.0 原生插件清单（部署为全局 Always-On 规则）
 │   ├── mcp_config.example.json    # 反重力全局 MCP 配置模板（dsh_local → 127.0.0.1:8090/mcp）
 │   ├── dsh-delegation.md          # 脱敏版「大脑 + 手脚」协作与分流规则
-│   └── README.md                  # 安装、部署与端到端验收步骤
+│   ├── README.md                  # 英文版安装、部署与端到端验收
+│   └── README.zh-CN.md            # 中文版安装、部署与端到端验收
 └── templates/
     ├── cordis.patch.example.yml   # 精简脱敏配置模板（默认 workspace-write）
     └── package.example.json       # 参考桌面端插件清单
@@ -126,12 +128,19 @@ bash install.sh --full --dry-run
 本机 DSH（手脚：agent 编排 ≤6 / 分段精读 / 代码修改 / 只读查历史会话索引）
 ```
 
+一条命令把两侧一起接好（`--dry-run` 只预览步骤，不修改任何文件）：
+
+```bash
+bash antigravity-bridge/install-bridge.sh --dry-run
+bash antigravity-bridge/install-bridge.sh
+```
+
 - 安装：DSH 侧装 `@ipumpkin/dsh-mcp-server`，在 `cordis.patch.yml` 启用 `harness-mcp-server` 段（`host: 127.0.0.1`、`port: 8090`、`provider: opencode-go`、`model: deepseek-v4.1-flash`、`preset: standard`、`maxAgents: 6`）。
 - 部署：把 `antigravity-bridge/mcp_config.example.json` 合并进 `~/.gemini/config/mcp_config.json`（Antigravity 2.0 标准字段为 `url`，兼容旧键 `serverUrl`；端点须指向 Streamable HTTP 的 `/mcp`，不支持旧式 `/sse`）。
 - **全局 Always-On 规则**：把 `antigravity-bridge/plugin.json` 与 `dsh-delegation.md` 部署为 Antigravity 2.0 原生插件 `plugins/dsh-bridge`（`~/.gemini/config/plugins/dsh-bridge/plugin.json` + `~/.gemini/config/plugins/dsh-bridge/rules/AGENTS.md`）。插件启用后无需 frontmatter 即会在每个新会话注入，松散放在 `~/.gemini/config/rules/*.md` 的规则不会。
 - 验收：`lsof -nP -iTCP:8090 -sTCP:LISTEN` → MCP `initialize` / `tools/list` 探活 → 反重力 `/mcp` 面板确认已连接 → 跑一个带分工表的最小委派任务。
 
-完整的安装、部署与四步验收见 [`antigravity-bridge/README.md`](antigravity-bridge/README.md)。
+完整的安装、部署与四步验收见 [`antigravity-bridge/README.zh-CN.md`](antigravity-bridge/README.zh-CN.md)（English: [`antigravity-bridge/README.md`](antigravity-bridge/README.md)）。
 
 ### 新版工程规则：防静默简化 SPEC + 分级 Git worktree 隔离
 
