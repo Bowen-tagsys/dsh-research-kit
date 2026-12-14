@@ -31,6 +31,8 @@ bash install.sh --dry-run  # preview every step without touching a file
 `install.sh` backs up any existing `~/.dsh/AGENTS.md`, `~/.dsh/persona/rules.md`, and `~/.dsh/visualize/style.md`, and never touches `.credentials.yaml` or `rules.local.md`. Restart DSH Desktop, open a new session, then run `~/.dsh/scripts/persona.sh verify` to confirm the rules really landed in the system prompt.
 
 > **Desktop profile note:** DSH 0.2.x rejects `dsh plugin --profile desktop add`. The installer therefore uses the built-in pnpm inside `~/.dsh/profiles/desktop` and registers local plugins via symlink; only non-desktop profiles fall back to `dsh plugin --profile <name> add <pkg>`. Manually, install desktop plugins from the in-app plugin market or with that same in-profile pnpm.
+>
+> **DSH `0.3.0+` upgrade note:** After upgrading to `0.3.0-rc.1+`, run `~/.dsh/scripts/persona.sh build` to rebuild `preset-standard` (`@deepseek-ai/dsh-tool-office` was replaced by `@deepseek-ai/dsh-tool-document` + `@deepseek-ai/dsh-tool-cordis`), upgrade community plugins to their `0.3.0`-compatible releases (see `templates/package.example.json`), and add exact-version exemptions in `~/.dsh/profiles/desktop/compatibility.json` for plugins whose upstream manifests still pin `^0.2.x` (such as `@ipumpkin/dsh-mcp-server@0.2.0`).
 
 ## Visual Showcase
 

@@ -99,6 +99,10 @@ bash install.sh --full --dry-run
 
 `install.sh` 默认操作 `desktop` profile（可用 `--profile <名字>` 切换）。DSH 0.2.x **不接受** `dsh plugin --profile desktop add`，因此脚本在 `desktop` 下改走 profile 目录内的内置 pnpm 安装，本地自制插件则用软链接兜底注册；非 `desktop` profile 才使用 `dsh plugin --profile <名字> add <包名>`。手动安装时同理：`desktop` profile 请在 DSH Desktop 应用内的插件市场安装，或使用 `~/.dsh/profiles/desktop` 下的内置 pnpm。
 
+> **DSH `0.3.0+` 升级提示**：
+> 1. 升级到 `0.3.0-rc.1+` 后请执行 `~/.dsh/scripts/persona.sh build` 重建 `preset-standard`（`0.3.0` 将 `@deepseek-ai/dsh-tool-office` 替换为 `@deepseek-ai/dsh-tool-document` 并新增 `@deepseek-ai/dsh-tool-cordis`）；
+> 2. `0.3.0` 起启用严格插件版本校验：请将 `dshmarket`、`@nagi-ovo/dsh-visualize`、`dsh-fonttune`、`@michengai/dsh-archive-manager` 等升级到支持 `0.3.0` 的最新版本（见 `templates/package.example.json`）；对尚未发版更新依赖范围的插件（如 `@ipumpkin/dsh-mcp-server@0.2.0`），可在 `~/.dsh/profiles/desktop/compatibility.json` 写入精确版本豁免。
+
 ## 插件分级清单
 
 第三方社区插件版权归原作者，本仓库仅收录 2 个自制插件源码，其余由安装脚本或 `dsh plugin add` 从 npm 安装：

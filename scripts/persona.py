@@ -82,13 +82,13 @@ def asar_tree():
         raise SystemExit(f"找不到 DSH app.asar：{APP}\n可通过 DSH_APP_ASAR 环境变量指定。")
     with open(APP, "rb") as f:
         f.read(4)
-        size = struct.unpack("<I", f.read(4))[0]
-        json_len = struct.unpack("<I", f.read(4))[0]
+        header_pickle_size = struct.unpack("<I", f.read(4))[0]
         f.read(4)
-        raw = f.read(json_len + 16)
-        text = raw.decode("utf-8", "replace")
-        tree, end = json.JSONDecoder().raw_decode(text)
-    return tree, 16 + end, size
+        str_len = struct.unpack("<I", f.read(4))[0]
+        raw = f.read(str_len)
+        tree = json.loads(raw.decode("utf-8"))
+    # ASAR payload starts after the 8-byte outer pickle header + 4-byte-aligned header_pickle_size.
+    return tree, 8 + header_pickle_size, header_pickle_size
 
 
 def asar_read(tree, base, path):

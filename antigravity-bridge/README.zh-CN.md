@@ -216,6 +216,8 @@ curl -sS -X POST http://127.0.0.1:8090/mcp \
 | 连上了但工具列表为空 | 插件装了没启用（`cordis.patch.yml` 仍是注释状态） | 取消注释后重启 DSH |
 | 执行器不遵守证据规则 | `preset` 不是 `standard`，或规则没落到反重力侧 | 改 `preset: standard`；重新部署 `dsh-bridge` 插件 |
 | 端口被别的进程占用 | 8090 冲突 | 换端口，同时改 `mcp_config.json` 的 `url` 与 DSH 配置的 `port` |
+| 升级 DSH `0.3.0+` 后 `8090` 未监听 | `0.3.0` 启用插件版本门禁，`@ipumpkin/dsh-mcp-server@0.2.0` 的 `peerDependencies` 仍写 `^0.2.0-rc.1` 被跳过 | 在 `~/.dsh/profiles/desktop/compatibility.json` 添加精确版本豁免（如 `{"@ipumpkin/dsh-mcp-server@0.2.0": ["0.3.0-rc.1"]}`）后重启 DSH |
+| 升级 DSH `0.3.0+` 后 `preset_list` 提示 `standard` 为 `broken` | 旧版自定义 `standard` 预设仍引用已移除的 `@deepseek-ai/dsh-tool-office` | 运行 `~/.dsh/scripts/persona.sh build` 按新版 `app.asar` 重建（自动替换为 `@deepseek-ai/dsh-tool-document` + `@deepseek-ai/dsh-tool-cordis`）并重启 DSH |
 
 ---
 

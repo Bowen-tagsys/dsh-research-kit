@@ -18,7 +18,7 @@
     terminalFontSize: 20
 
 # ⚠️ 默认不要启用下面这段 web 配置。
-# 原因：DSH 0.2.x 由 `dsh-free-search` 自动接管搜索（provider: auto + 多引擎回退）；
+# 原因：DSH 0.2.x / 0.3.x 由 `dsh-free-search` 自动接管搜索（provider: auto + 多引擎回退）；
 # 若这里显式设 `searchProvider: deepseek-search-api`，会让免费多引擎搜索主动让路，
 # 只剩官方单引擎，`multi_search` / `research` 的跨引擎交叉能力会退化。
 # 仅在明确只想用官方搜索 API 时才取消注释，并自行承担相应额度消耗。
@@ -188,6 +188,7 @@
 # - id: harness-mcp-server
 #   name: '@ipumpkin/dsh-mcp-server'
 #   config:
+#     http: true
 #     host: 127.0.0.1
 #     port: 8090
 #     provider: opencode-go

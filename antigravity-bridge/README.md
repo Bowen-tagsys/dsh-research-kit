@@ -212,6 +212,8 @@ Pass criteria (all four required):
 | Connected but the tool list is empty | Plugin installed but not enabled (`cordis.patch.yml` block still commented out) | Uncomment, then restart DSH |
 | The executor ignores the evidence rules | `preset` is not `standard`, or the rules never reached Antigravity | Set `preset: standard`; redeploy the `dsh-bridge` plugin |
 | Port already taken by another process | 8090 conflict | Change the port and update both the Antigravity `url` and the DSH `port` |
+| Port `8090` not listening after upgrading to DSH `0.3.0+` | DSH `0.3.0` enforces strict plugin compatibility; `@ipumpkin/dsh-mcp-server@0.2.0` still declares `^0.2.0-rc.1` peerDependencies and is skipped | Grant an exact-version exemption in `~/.dsh/profiles/desktop/compatibility.json` (e.g. `{"@ipumpkin/dsh-mcp-server@0.2.0": ["0.3.0-rc.1"]}`) and restart DSH |
+| `preset_list` reports `standard` as `broken` after upgrading to DSH `0.3.0+` | Older custom `standard` preset still references the removed `@deepseek-ai/dsh-tool-office` | Run `~/.dsh/scripts/persona.sh build` to rebuild from the new `app.asar` (replaces it with `@deepseek-ai/dsh-tool-document` + `@deepseek-ai/dsh-tool-cordis`) and restart DSH |
 
 ---
 
